@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d0d0f" id="metaTheme">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cipher">
+  <title>Cipher</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <span class="app-name">CIPHER</span>
+    <div class="header-right">
+      <button class="model-pill" id="modelPillBtn">
+        <span class="model-pill-name" id="modelPillName">Gemini Flash</span>
+        <span class="model-pill-arrow">▾</span>
+      </button>
+      <button class="icon-btn" id="newChatBtn" title="Chat Baru">✦</button>
+    </div>
+  </header>
+
+  <!-- ===== MODEL DROPDOWN ===== -->
+  <div class="dropdown-overlay" id="modelDropdown">
+    <div class="dropdown-box" id="modelDropdownBox"><!-- JS --></div>
+  </div>
+
+  <!-- ===== MAIN SHELL ===== -->
+  <div class="shell" id="shell">
+
+    <!-- CHAT VIEW -->
+    <section class="view active" id="viewChat">
+      <div class="messages-list" id="messagesList">
+        <div class="welcome-wrap" id="welcomeWrap">
+          <div class="welcome-hex">⬡</div>
+          <h1 class="welcome-title">CIPHER</h1>
+          <p class="welcome-sub">Tanya apa saja</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section class="view" id="viewHistory">
+      <div class="page-head">
+        <h2>Riwayat</h2>
+        <button class="btn-text danger" id="clearAllHistBtn">Hapus Semua</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">Belum ada riwayat chat</div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section class="view" id="viewSettings">
+      <div class="settings-wrap">
+
+        <!-- Provider -->
+        <div class="settings-card">
+          <div class="card-title">Provider</div>
+          <div class="radio-row">
+            <label class="radio-opt">
+              <input type="radio" name="provider" value="openrouter" id="provOR">
+              <span>OpenRouter</span>
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="provider" value="nvidia" id="provNV">
+              <span>NVIDIA NIM</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- OpenRouter -->
+        <div class="settings-card" id="cardOR">
+          <div class="card-title">OpenRouter</div>
+          <div class="field">
+            <label>API Key</label>
+            <div class="inp-wrap">
+              <input type="password" class="inp" id="orKey" placeholder="sk-or-v1-...">
+              <button class="eye-btn" data-target="orKey">👁</button>
+            </div>
+          </div>
+          <div class="models-head">
+            <span>Models</span>
+            <button class="btn-text" id="addOrModel">+ Tambah</button>
+          </div>
+          <div id="orModelsList"></div>
+        </div>
+
+        <!-- NVIDIA NIM -->
+        <div class="settings-card hidden" id="cardNV">
+          <div class="card-title">NVIDIA NIM</div>
+          <div class="models-head">
+            <span>Models &amp; API Keys</span>
+            <button class="btn-text" id="addNvModel">+ Tambah</button>
+          </div>
+          <div id="nvModelsList"></div>
+        </div>
+
+        <!-- Umum -->
+        <div class="settings-card">
+          <div class="card-title">Umum</div>
+          <div class="field">
+            <label>Nama Kamu</label>
+            <input type="text" class="inp" id="setName" placeholder="User">
+          </div>
+          <div class="field">
+            <label>System Prompt</label>
+            <textarea class="ta" id="setPrompt" rows="3" placeholder="You are a helpful assistant."></textarea>
+          </div>
+          <div class="field">
+            <label>Maks Pesan Tersimpan</label>
+            <select class="sel" id="setMaxHist">
+              <option value="20">20 pesan</option>
+              <option value="50" selected>50 pesan</option>
+              <option value="100">100 pesan</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tema -->
+        <div class="settings-card">
+          <div class="card-title">Tema</div>
+          <div class="theme-grid">
+            <button class="theme-tile active" data-theme="obsidian">
+              <div class="theme-swatch sw-obsidian"></div>
+              <span>Obsidian</span>
+            </button>
+            <button class="theme-tile" data-theme="ember">
+              <div class="theme-swatch sw-ember"></div>
+              <span>Ember</span>
+            </button>
+            <button class="theme-tile" data-theme="slate">
+              <div class="theme-swatch sw-slate"></div>
+              <span>Slate</span>
+            </button>
+            <button class="theme-tile" data-theme="rose-ash">
+              <div class="theme-swatch sw-rose-ash"></div>
+              <span>Rose Ash</span>
+            </button>
+            <button class="theme-tile" data-theme="light">
+              <div class="theme-swatch sw-light"></div>
+              <span>Light</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="saveSettBtn">SIMPAN PENGATURAN</button>
+        <div class="settings-ver">CIPHER v1.0</div>
+
+      </div>
+    </section>
+
+  </div><!-- /shell -->
+
+  <!-- ===== INPUT BAR ===== -->
+  <div class="input-bar" id="inputBar">
+    <div class="input-row">
+      <button class="attach-btn" id="attachBtn" title="Lampirkan Gambar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
+        </svg>
+      </button>
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+      <div class="input-field-wrap">
+        <div class="img-preview-strip" id="imgStrip">
+          <img id="imgThumb" src="" alt="preview" class="img-thumb">
+          <button class="rm-img-btn" id="rmImgBtn">✕</button>
+        </div>
+        <textarea class="msg-input" id="msgInput" placeholder="Tulis pesan..." rows="1"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2 21l21-9L2 3v7l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="viewChat">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+      </svg>
+      <span>Chat</span>
+    </button>
+    <button class="nav-btn" data-view="viewHistory">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+      </svg>
+      <span>Riwayat</span>
+    </button>
+    <button class="nav-btn" data-view="viewSettings">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      <span>Setelan</span>
+    </button>
+  </nav>
+
+  <!-- ===== MODEL MODAL ===== -->
+  <div class="modal-overlay" id="modelModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalTitle">Tambah Model</h3>
+        <button class="icon-btn" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="field">
+        <label>Nama Model</label>
+        <input type="text" class="inp" id="mName" placeholder="Gemini Flash 2.0">
+      </div>
+      <div class="field">
+        <label>Model ID</label>
+        <input type="text" class="inp" id="mId" placeholder="google/gemini-2.0-flash-exp:free">
+      </div>
+      <div class="field hidden" id="mKeyField">
+        <label>API Key NVIDIA</label>
+        <div class="inp-wrap">
+          <input type="password" class="inp" id="mKey" placeholder="nvapi-...">
+          <button class="eye-btn" data-target="mKey">👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="chk-label">
+          <input type="checkbox" id="mVision">
+          <span>Support gambar / vision</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-text danger hidden" id="delModelBtn">Hapus</button>
+        <button class="btn-primary" id="saveModelBtn" style="width:auto;padding:10px 24px">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
